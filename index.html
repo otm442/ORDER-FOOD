@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cypher Food Delivery | Order Delivery Near You</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            cypher: {
+              dark: '#06281E',
+              forest: '#0B3B2D',
+              emerald: '#10B981',
+              lime: '#22C55E',
+              mint: '#ECFDF5',
+              amber: '#F59E0B',
+              charcoal: '#111827',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Smooth scrolling and subtle custom scrollbar for categories */
+    html {
+      scroll-behavior: smooth;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-white text-gray-900 font-sans antialiased selection:bg-emerald-500 selection:text-white">
+
+  <!-- ==================== STICKY TOP HEADER ==================== -->
+  <header id="main-header" class="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-md border-b border-gray-100 transition-all duration-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-3">
+      
+      <!-- Left: Hamburger + Brand Logo -->
+      <div class="flex items-center gap-3 sm:gap-4 shrink-0">
+        <button id="mobile-menu-btn" aria-label="Open navigation drawer" class="p-2.5 rounded-full hover:bg-gray-100 active:scale-95 transition text-gray-800 focus:outline-none">
+          <i class="fa-solid fa-bars text-xl"></i>
+        </button>
+
+        <a href="#" class="flex items-center gap-2 group">
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-cypher-dark flex items-center justify-center text-emerald-400 shadow-sm group-hover:bg-cypher-forest transition">
+            <i class="fa-solid fa-bolt text-lg"></i>
+          </div>
+          <div class="leading-tight">
+            <span class="font-extrabold text-lg sm:text-xl tracking-tight text-cypher-dark block">Cypher</span>
+            <span class="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-emerald-600 block -mt-1">Food Delivery</span>
+          </div>
+        </a>
+      </div>
+
+      <!-- Center: Compact Address Bar & Deliver Now Dropdown (Visible on md+) -->
+      <div class="hidden md:flex items-center flex-1 max-w-xl mx-4 bg-gray-100 hover:bg-gray-200/70 focus-within:bg-white focus-within:ring-2 focus-within:ring-cypher-dark rounded-full px-3 py-1.5 transition">
+        <i class="fa-solid fa-location-dot text-cypher-dark ml-2 mr-2.5 text-sm"></i>
+        <input 
+          id="header-address-input" 
+          type="text" 
+          placeholder="Enter delivery address (e.g., East Legon, Accra)" 
+          class="bg-transparent w-full text-sm font-medium text-gray-800 placeholder-gray-500 focus:outline-none"
+        />
+        <div class="h-5 w-[1px] bg-gray-300 mx-2"></div>
+        <!-- Deliver Now Selector -->
+        <div class="relative shrink-0">
+          <select id="header-schedule-select" aria-label="Delivery schedule" class="appearance-none bg-white text-xs font-semibold text-gray-800 rounded-full pl-3 pr-7 py-1.5 shadow-sm cursor-pointer focus:outline-none hover:bg-gray-50">
+            <option value="Deliver now">Deliver now</option>
+            <option value="Schedule for later">Schedule for later</option>
+          </select>
+          <i class="fa-solid fa-chevron-down text-[10px] text-gray-600 pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2"></i>
+        </div>
+      </div>
+
+      <!-- Right: Cart Trigger & Auth Buttons -->
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <!-- Cart Button -->
+        <button id="open-cart-btn" class="relative flex items-center gap-2 bg-cypher-dark hover:bg-cypher-forest text-white text-xs sm:text-sm font-semibold px-3.5 sm:px-4 py-2.5 rounded-full shadow-sm active:scale-95 transition">
+          <i class="fa-solid fa-bag-shopping text-emerald-400"></i>
+          <span class="hidden sm:inline">Cart</span>
+          <span id="header-cart-count" class="bg-emerald-500 text-cypher-dark font-bold text-xs px-1.5 py-0.2 rounded-full">0</span>
+        </button>
+
+        <!-- Log in -->
+        <button onclick="openAuthModal('login')" class="hidden sm:inline-flex items-center gap-1.5 bg-gray-100 hover:bg-gray-200 text-gray-900 text-sm font-semibold px-4 py-2.5 rounded-full transition">
+          <i class="fa-regular fa-user text-xs"></i>
+          <span>Log in</span>
+        </button>
+
+        <!-- Sign up -->
+        <button onclick="openAuthModal('signup')" class="bg-emerald-500 hover:bg-emerald-400 text-cypher-dark text-xs sm:text-sm font-bold px-4 py-2.5 rounded-full shadow-sm active:scale-95 transition">
+          Sign up
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== HERO SECTION ==================== -->
+  <section class="relative overflow-hidden bg-cypher-dark">
+    <!-- Appetizing Warm Food Background with Dark-Green Gradient Overlay -->
+    <div class="absolute inset-0 z-0">
+      <img 
+        src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1920&q=80" 
+        onerror="this.src='https://placehold.co/1920x800/06281E/FFFFFF?text=Cypher+Food+Delivery'"
+        alt="Warm spread of gourmet burgers, bowls, and fresh dishes" 
+        class="w-full h-full object-cover object-center opacity-50 scale-105"
+      />
+      <div class="absolute inset-0 bg-gradient-to-r from-[#06281E]/95 via-[#06281E]/80 to-[#06281E]/40"></div>
+    </div>
+
+    <!-- Hero Content -->
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 lg:py-32">
+      <div class="max-w-2xl">
+        <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-xs font-semibold tracking-wide uppercase mb-5">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          Fast delivery across your neighborhood
+        </span>
+
+        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-white tracking-tight leading-[1.1] mb-4">
+          Order delivery <span class="text-emerald-400">near you</span>
+        </h1>
+        <p class="text-gray-200 text-base sm:text-lg mb-8 max-w-xl leading-relaxed">
+          From smoky local jollof & grilled specialties to smash burgers, wood-fired pizza, and fresh sushi—delivered hot to your door in minutes.
+        </p>
+
+        <!-- Uber Eats-Style Address Search Box -->
+        <div class="bg-white p-2 sm:p-2.5 rounded-2xl shadow-2xl flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+          <!-- Address Input -->
+          <div class="flex items-center flex-1 px-3 py-2.5 sm:py-2">
+            <i class="fa-solid fa-location-dot text-cypher-dark text-lg mr-3"></i>
+            <input 
+              id="hero-address-input" 
+              type="text" 
+              placeholder="Enter delivery address..." 
+              class="w-full text-gray-900 font-medium placeholder-gray-500 text-sm sm:text-base focus:outline-none"
+            />
+            <button id="locate-me-btn" title="Use current location" class="text-xs font-semibold text-emerald-700 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100 px-2.5 py-1.5 rounded-lg shrink-0 transition">
+              <i class="fa-solid fa-crosshairs mr-1"></i>Locate
+            </button>
+          </div>
+
+          <!-- Deliver Now Dropdown -->
+          <div class="flex items-center border-t sm:border-t-0 sm:border-l border-gray-200 px-3 py-2 sm:py-0">
+            <i class="fa-solid fa-clock text-gray-600 mr-2 text-sm"></i>
+            <select id="hero-schedule-select" aria-label="Delivery timing" class="bg-transparent text-sm font-semibold text-gray-800 focus:outline-none cursor-pointer pr-2 py-1.5 w-full sm:w-auto">
+              <option value="Deliver now">Deliver now</option>
+              <option value="Schedule for later">Schedule for later</option>
+            </select>
+          </div>
+
+          <!-- Find Food CTA -->
+          <button id="find-food-btn" class="bg-cypher-dark hover:bg-cypher-forest text-white font-bold text-sm sm:text-base px-6 py-3.5 rounded-xl shadow-md hover:shadow-lg active:scale-[0.99] transition flex items-center justify-center gap-2 shrink-0">
+            <span>Find Food</span>
+            <i class="fa-solid fa-arrow-right text-emerald-400"></i>
+          </button>
+        </div>
+
+        <!-- Subtle Sign-in Prompt -->
+        <p class="mt-4 text-xs sm:text-sm text-gray-300">
+          <button onclick="openAuthModal('login')" class="underline font-semibold text-white hover:text-emerald-300 transition">Sign in</button> for your recent addresses and saved favorites.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MAIN CONTENT AREA ==================== -->
+  <main id="explore-section" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+
+    <!-- Active Delivery Location Banner (Dynamically updated) -->
+    <div id="active-location-banner" class="hidden mb-6 bg-emerald-50 border border-emerald-200 rounded-2xl px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 text-sm text-cypher-dark">
+        <i class="fa-solid fa-circle-check text-emerald-600 text-base"></i>
+        <span>Delivering to <strong id="banner-address-text">Ayawaso West Municipal, Accra</strong> • <span id="banner-schedule-text" class="text-emerald-700 font-medium">Deliver now</span></span>
+      </div>
+      <button onclick="clearLocationBanner()" class="text-xs font-semibold text-gray-500 hover:text-gray-800">Change</button>
+    </div>
+
+    <!-- Interactive Category Filters -->
+    <section aria-label="Food Categories" class="mb-8">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-lg sm:text-xl font-bold text-gray-900">Explore by category</h2>
+        <div class="flex items-center gap-2">
+          <div class="relative">
+            <i class="fa-solid fa-magnifying-glass text-gray-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input 
+              id="restaurant-search-input" 
+              type="text" 
+              placeholder="Search dishes or spots..." 
+              class="bg-gray-100 focus:bg-white border border-transparent focus:border-cypher-dark rounded-full pl-9 pr-4 py-2 text-xs sm:text-sm font-medium focus:outline-none w-44 sm:w-64 transition"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Horizontal Scrollable Category Pills -->
+      <div id="category-container" class="flex items-center gap-3 overflow-x-auto no-scrollbar pb-2">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </section>
+
+    <!-- Quick Filter Chips & Sorting -->
+    <section class="flex flex-wrap items-center justify-between gap-3 pb-6 mb-6 border-b border-gray-100">
+      <div class="flex flex-wrap items-center gap-2">
+        <button data-quick-filter="all" class="quick-filter-btn active px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-cypher-dark text-white transition">
+          All Spots
+        </button>
+        <button data-quick-filter="free-delivery" class="quick-filter-btn px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-gray-100 text-gray-700 hover:bg-gray-200 transition">
+          <i class="fa-solid fa-tag text-emerald-600 mr-1"></i>$0 Delivery Fee
+        </button>
+        <button data-quick-filter="top-rated" class="quick-filter-btn px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-gray-100 text-gray-700 hover:bg-gray-200 transition">
+          <i class="fa-solid fa-star text-amber-500 mr-1"></i>4.8+ Rated
+        </button>
+        <button data-quick-filter="under-30" class="quick-filter-btn px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-gray-100 text-gray-700 hover:bg-gray-200 transition">
+          <i class="fa-solid fa-bolt text-emerald-600 mr-1"></i>Under 30 min
+        </button>
+      </div>
+
+      <div class="text-xs sm:text-sm text-gray-500 font-medium">
+        Showing <span id="results-count" class="font-bold text-gray-900">0</span> restaurants near you
+      </div>
+    </section>
+
+    <!-- Featured Restaurants Grid -->
+    <section aria-label="Featured Restaurants">
+      <div class="flex items-center justify-between mb-6">
+        <div>
+          <h2 id="grid-heading" class="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight">Featured on Cypher</h2>
+          <p class="text-sm text-gray-500 mt-0.5">Tap any restaurant to explore its full menu and customize your order</p>
+        </div>
+      </div>
+
+      <div id="restaurants-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+        <!-- Restaurant cards rendered via JavaScript -->
+      </div>
+
+      <!-- Empty State -->
+      <div id="empty-state" class="hidden text-center py-16 px-4 bg-gray-50 rounded-3xl border border-gray-100">
+        <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto mb-4 text-2xl">
+          <i class="fa-solid fa-utensils"></i>
+        </div>
+        <h3 class="text-lg font-bold text-gray-900 mb-1">No matching restaurants found</h3>
+        <p class="text-sm text-gray-500 mb-5">Try clearing your filters or searching for another cuisine.</p>
+        <button onclick="resetAllFilters()" class="bg-cypher-dark text-white text-sm font-semibold px-5 py-2.5 rounded-full hover:bg-cypher-forest transition">
+          Reset Filters
+        </button>
+      </div>
+    </section>
+
+    <!-- Partner / Rider Promo Banner (Uber Eats Style Dual Cards) -->
+    <section class="mt-16 grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="relative rounded-3xl overflow-hidden bg-cypher-dark text-white p-8 flex flex-col justify-between min-h-[220px] shadow-md">
+        <div class="relative z-10 max-w-sm">
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">For Restaurants</span>
+          <h3 class="text-2xl font-extrabold mt-1 mb-2">Partner with Cypher</h3>
+          <p class="text-sm text-gray-300 mb-5">Reach thousands of hungry customers in your area with seamless logistics and real-time analytics.</p>
+          <button onclick="showToast('Restaurant partner inquiry portal opened!')" class="bg-white text-cypher-dark font-bold text-xs sm:text-sm px-5 py-2.5 rounded-full hover:bg-emerald-50 transition">
+            Add your restaurant
+          </button>
+        </div>
+        <i class="fa-solid fa-store text-8xl text-emerald-500/15 absolute -bottom-3 -right-3"></i>
+      </div>
+
+      <div class="relative rounded-3xl overflow-hidden bg-emerald-950 text-white p-8 flex flex-col justify-between min-h-[220px] shadow-md">
+        <div class="relative z-10 max-w-sm">
+          <span class="text-xs font-bold uppercase tracking-wider text-amber-400">For Couriers</span>
+          <h3 class="text-2xl font-extrabold mt-1 mb-2">Deliver with Cypher</h3>
+          <p class="text-sm text-gray-300 mb-5">Earn competitive payouts on your own schedule with instant cashouts and smart routing.</p>
+          <button onclick="showToast('Courier sign-up application started!')" class="bg-emerald-500 text-cypher-dark font-bold text-xs sm:text-sm px-5 py-2.5 rounded-full hover:bg-emerald-400 transition">
+            Sign up to deliver
+          </button>
+        </div>
+        <i class="fa-solid fa-motorcycle text-8xl text-emerald-400/15 absolute -bottom-3 -right-3"></i>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="bg-cypher-dark text-gray-300 mt-16 border-t border-emerald-900/50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-8 pb-10 border-b border-white/10">
+        <div class="md:col-span-2">
+          <div class="flex items-center gap-2.5 mb-4">
+            <div class="w-9 h-9 rounded-xl bg-emerald-500 flex items-center justify-center text-cypher-dark">
+              <i class="fa-solid fa-bolt text-lg"></i>
+            </div>
+            <span class="font-extrabold text-xl text-white tracking-tight">Cypher Food Delivery</span>
+          </div>
+          <p class="text-sm text-gray-400 max-w-sm leading-relaxed">
+            Your favorite local kitchens, gourmet burgers, wood-fired pizzas, and fresh desserts delivered fast and fresh.
+          </p>
+        </div>
+        <div>
+          <h4 class="text-white font-bold text-sm mb-3">Get Help</h4>
+          <ul class="space-y-2 text-sm text-gray-400">
+            <li><a href="#explore-section" class="hover:text-emerald-400 transition">Browse Restaurants</a></li>
+            <li><button onclick="openAuthModal('signup')" class="hover:text-emerald-400 transition">Create Account</button></li>
+            <li><button onclick="showToast('Cypher Pass: $0 delivery on orders over $15!')" class="hover:text-emerald-400 transition">Cypher Pass Membership</button></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="text-white font-bold text-sm mb-3">Top Cuisines</h4>
+          <ul class="space-y-2 text-sm text-gray-400">
+            <li><button onclick="selectCategoryFromFooter('Local Favorites')" class="hover:text-emerald-400 transition">Local Favorites</button></li>
+            <li><button onclick="selectCategoryFromFooter('Burgers')" class="hover:text-emerald-400 transition">Gourmet Burgers</button></li>
+            <li><button onclick="selectCategoryFromFooter('Sushi')" class="hover:text-emerald-400 transition">Fresh Sushi</button></li>
+            <li><button onclick="selectCategoryFromFooter('Pizza')" class="hover:text-emerald-400 transition">Artisan Pizza</button></li>
+          </ul>
+        </div>
+      </div>
+      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-gray-400 gap-4">
+        <p>&copy; 2026 Cypher Food Delivery Inc. All rights reserved.</p>
+        <div class="flex items-center gap-5">
+          <span class="hover:text-white cursor-pointer">Privacy Policy</span>
+          <span class="hover:text-white cursor-pointer">Terms of Service</span>
+          <span class="hover:text-white cursor-pointer">Pricing</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== LEFT HAMBURGER NAVIGATION DRAWER ==================== -->
+  <div id="nav-drawer-backdrop" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 hidden opacity-0 transition-opacity duration-200"></div>
+  <aside id="nav-drawer" class="fixed top-0 left-0 bottom-0 w-72 sm:w-80 bg-white z-50 shadow-2xl transform -translate-x-full transition-transform duration-300 flex flex-col justify-between p-6">
+    <div>
+      <div class="flex items-center justify-between pb-6 border-b border-gray-100">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-lg bg-cypher-dark flex items-center justify-center text-emerald-400">
+            <i class="fa-solid fa-bolt"></i>
+          </div>
+          <span class="font-extrabold text-lg text-cypher-dark">Cypher</span>
+        </div>
+        <button id="close-nav-drawer-btn" aria-label="Close menu" class="p-2 rounded-full hover:bg-gray-100 text-gray-600">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <!-- Drawer Auth Actions -->
+      <div class="py-5 space-y-2.5 border-b border-gray-100">
+        <button onclick="closeNavDrawer(); openAuthModal('signup')" class="w-full py-3 rounded-xl bg-cypher-dark text-white font-bold text-sm hover:bg-cypher-forest transition">
+          Sign up
+        </button>
+        <button onclick="closeNavDrawer(); openAuthModal('login')" class="w-full py-3 rounded-xl bg-gray-100 text-gray-900 font-bold text-sm hover:bg-gray-200 transition">
+          Log in
+        </button>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="py-4 space-y-1">
+        <button onclick="closeNavDrawer(); showToast('Saved favorites synced to your profile')" class="w-full flex items-center gap-3.5 px-3 py-3 rounded-xl hover:bg-gray-50 text-sm font-semibold text-gray-800 transition">
+          <i class="fa-solid fa-heart text-emerald-600 w-5"></i>
+          <span>Saved Restaurants</span>
+        </button>
+        <button onclick="closeNavDrawer(); openCartDrawer()" class="w-full flex items-center gap-3.5 px-3 py-3 rounded-xl hover:bg-gray-50 text-sm font-semibold text-gray-800 transition">
+          <i class="fa-solid fa-receipt text-emerald-600 w-5"></i>
+          <span>Current Order</span>
+        </button>
+        <button onclick="closeNavDrawer(); showToast('Cypher Pass: Enjoy $0 delivery fees!')" class="w-full flex items-center gap-3.5 px-3 py-3 rounded-xl hover:bg-gray-50 text-sm font-semibold text-gray-800 transition">
+          <i class="fa-solid fa-crown text-amber-500 w-5"></i>
+          <span>Cypher Pass</span>
+        </button>
+        <button onclick="closeNavDrawer(); showToast('Partner onboarding link copied!')" class="w-full flex items-center gap-3.5 px-3 py-3 rounded-xl hover:bg-gray-50 text-sm font-semibold text-gray-800 transition">
+          <i class="fa-solid fa-store text-gray-600 w-5"></i>
+          <span>Add your restaurant</span>
+        </button>
+      </nav>
+    </div>
+
+    <div class="bg-emerald-50 rounded-2xl p-4 flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-cypher-dark text-emerald-400 flex items-center justify-center shrink-0">
+        <i class="fa-solid fa-mobile-screen-button"></i>
+      </div>
+      <div>
+        <p class="text-xs font-bold text-cypher-dark">Get the Cypher App</p>
+        <p class="text-[11px] text-gray-600">Live courier tracking on iOS & Android</p>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ==================== RESTAURANT MENU MODAL ==================== -->
+  <div id="menu-modal-backdrop" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-3 sm:p-6">
+    <div id="menu-modal" class="bg-white w-full max-w-3xl max-h-[90vh] rounded-3xl shadow-2xl overflow-hidden flex flex-col animate-[fadeIn_0.2s_ease-out]">
+      <!-- Modal Header Banner -->
+      <div class="relative h-48 sm:h-56 bg-cypher-dark shrink-0">
+        <img id="modal-restaurant-img" src="" alt="Restaurant cover" class="w-full h-full object-cover opacity-85" />
+        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent"></div>
+        <button id="close-menu-modal-btn" aria-label="Close restaurant menu" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/95 hover:bg-white text-gray-900 flex items-center justify-center shadow-lg transition">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+        <div class="absolute bottom-4 left-5 right-5 text-white">
+          <div class="flex items-center gap-2 mb-1">
+            <span id="modal-restaurant-category" class="px-2.5 py-0.5 rounded-full bg-emerald-500 text-cypher-dark text-xs font-bold"></span>
+            <span id="modal-restaurant-rating" class="text-xs font-bold bg-black/50 px-2.5 py-0.5 rounded-full"></span>
+          </div>
+          <h3 id="modal-restaurant-name" class="text-2xl sm:text-3xl font-extrabold tracking-tight"></h3>
+          <p id="modal-restaurant-meta" class="text-xs sm:text-sm text-gray-200 mt-1"></p>
+        </div>
+      </div>
+
+      <!-- Menu Items List -->
+      <div class="p-5 sm:p-6 overflow-y-auto flex-1">
+        <h4 class="text-base font-bold text-gray-900 mb-4">Popular Menu Items</h4>
+        <div id="modal-menu-items" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <!-- Menu cards injected by JS -->
+        </div>
+      </div>
+
+      <!-- Modal Footer Quick Cart Bar -->
+      <div class="border-t border-gray-100 px-5 py-3.5 bg-gray-50 flex items-center justify-between">
+        <span class="text-xs sm:text-sm text-gray-600 font-medium">Add dishes to customize your Cypher bag</span>
+        <button onclick="closeMenuModal(); openCartDrawer();" class="bg-cypher-dark hover:bg-cypher-forest text-white text-xs sm:text-sm font-bold px-5 py-2.5 rounded-full transition flex items-center gap-2">
+          <span>View Cart</span>
+          <span id="modal-cart-badge" class="bg-emerald-500 text-cypher-dark px-2 py-0.5 rounded-full text-xs">0</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SLIDE-OVER SHOPPING CART DRAWER ==================== -->
+  <div id="cart-backdrop" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 hidden opacity-0 transition-opacity duration-200"></div>
+  <aside id="cart-drawer" class="fixed top-0 right-0 bottom-0 w-full sm:w-[420px] bg-white z-50 shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+    <!-- Cart Header -->
+    <div class="px-6 py-5 border-b border-gray-100 flex items-center justify-between">
+      <div>
+        <h3 class="text-xl font-extrabold text-gray-900">Your Cypher Cart</h3>
+        <p id="cart-delivery-address-label" class="text-xs text-emerald-700 font-medium mt-0.5">Delivering to Ayawaso West, Accra</p>
+      </div>
+      <button id="close-cart-btn" aria-label="Close cart" class="w-9 h-9 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-700 transition">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <!-- Cart Items Scrollable Container -->
+    <div id="cart-items-container" class="flex-1 overflow-y-auto p-6 space-y-4">
+      <!-- Populated dynamically -->
+    </div>
+
+    <!-- Cart Empty State -->
+    <div id="cart-empty-state" class="flex-1 flex flex-col items-center justify-center text-center p-8">
+      <div class="w-20 h-20 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center text-3xl mb-4">
+        <i class="fa-solid fa-bag-shopping"></i>
+      </div>
+      <h4 class="text-lg font-bold text-gray-900 mb-1">Your cart is empty</h4>
+      <p class="text-sm text-gray-500 mb-6 max-w-xs">Add mouthwatering dishes from any featured restaurant to get started.</p>
+      <button onclick="closeCartDrawer()" class="bg-cypher-dark text-white text-sm font-bold px-6 py-3 rounded-full hover:bg-cypher-forest transition">
+        Browse Restaurants
+      </button>
+    </div>
+
+    <!-- Cart Checkout Footer -->
+    <div id="cart-footer" class="hidden border-t border-gray-100 p-6 bg-gray-50 space-y-4">
+      <div class="space-y-2 text-sm">
+        <div class="flex justify-between text-gray-600">
+          <span>Subtotal</span>
+          <span id="cart-subtotal" class="font-semibold text-gray-900">$0.00</span>
+        </div>
+        <div class="flex justify-between text-gray-600">
+          <span>Delivery Fee</span>
+          <span id="cart-delivery-fee" class="font-semibold text-emerald-700">$1.99</span>
+        </div>
+        <div class="flex justify-between text-gray-600">
+          <span>Service & Taxes</span>
+          <span id="cart-tax" class="font-semibold text-gray-900">$0.00</span>
+        </div>
+        <div class="pt-2 border-t border-gray-200 flex justify-between text-base font-extrabold text-gray-900">
+          <span>Total</span>
+          <span id="cart-total">$0.00</span>
+        </div>
+      </div>
+
+      <button id="place-order-btn" class="w-full py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-cypher-dark font-extrabold text-base shadow-md hover:shadow-lg active:scale-[0.99] transition flex items-center justify-center gap-2">
+        <span>Place Order</span>
+        <i class="fa-solid fa-arrow-right"></i>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ==================== ORDER CONFIRMATION MODAL ==================== -->
+  <div id="order-success-modal" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-7 text-center shadow-2xl">
+      <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl mx-auto mb-4">
+        <i class="fa-solid fa-check"></i>
+      </div>
+      <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">Order Confirmed</span>
+      <h3 class="text-2xl font-extrabold text-gray-900 mt-1 mb-2">Kitchen is preparing your food!</h3>
+      <p id="order-success-details" class="text-sm text-gray-600 mb-6">
+        Your Cypher courier will arrive in approximately 25–35 minutes.
+      </p>
+      <div class="bg-gray-50 rounded-2xl p-4 mb-6 text-left text-xs space-y-2 border border-gray-100">
+        <div class="flex justify-between">
+          <span class="text-gray-500">Order ID</span>
+          <span id="order-id-display" class="font-bold text-gray-900">#CYP-8492</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-gray-500">Estimated Arrival</span>
+          <span class="font-bold text-emerald-700">25 - 35 mins</span>
+        </div>
+      </div>
+      <button onclick="closeOrderSuccessModal()" class="w-full py-3 rounded-xl bg-cypher-dark text-white font-bold text-sm hover:bg-cypher-forest transition">
+        Done
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== AUTH MODAL (LOG IN / SIGN UP) ==================== -->
+  <div id="auth-modal" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-7 shadow-2xl relative">
+      <button onclick="closeAuthModal()" aria-label="Close modal" class="absolute top-5 right-5 w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-600">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div class="flex items-center gap-2 mb-4">
+        <div class="w-8 h-8 rounded-lg bg-cypher-dark flex items-center justify-center text-emerald-400">
+          <i class="fa-solid fa-bolt"></i>
+        </div>
+        <span class="font-extrabold text-lg text-cypher-dark">Cypher Food Delivery</span>
+      </div>
+      <h3 id="auth-modal-title" class="text-2xl font-extrabold text-gray-900 mb-1">Welcome back</h3>
+      <p id="auth-modal-subtitle" class="text-sm text-gray-500 mb-6">Sign in to access saved addresses and fast checkout.</p>
+      
+      <form id="auth-form" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Email or Phone Number</label>
+          <input type="text" required placeholder="you@example.com" class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-cypher-dark focus:outline-none text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Password</label>
+          <input type="password" required placeholder="••••••••" class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-cypher-dark focus:outline-none text-sm" />
+        </div>
+        <button type="submit" id="auth-submit-btn" class="w-full py-3.5 rounded-xl bg-cypher-dark hover:bg-cypher-forest text-white font-bold text-sm transition">
+          Continue
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast-notification" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-cypher-dark text-white px-5 py-3 rounded-full shadow-xl text-xs sm:text-sm font-semibold flex items-center gap-2.5 opacity-0 pointer-events-none transition-all duration-300 translate-y-3">
+    <i class="fa-solid fa-circle-check text-emerald-400"></i>
+    <span id="toast-message">Item added to cart</span>
+  </div>
+
+  <!-- ==================== APPLICATION JAVASCRIPT ==================== -->
+  <script>
+    // -------------------- DATA --------------------
+    const CATEGORIES = [
+      { id: 'All', label: 'All', icon: 'fa-utensils' },
+      { id: 'Local Favorites', label: 'Local Favorites', icon: 'fa-fire-flame-curved' },
+      { id: 'Burgers', label: 'Burgers', icon: 'fa-burger' },
+      { id: 'Pizza', label: 'Pizza', icon: 'fa-pizza-slice' },
+      { id: 'Sushi', label: 'Sushi', icon: 'fa-fish' },
+      { id: 'Healthy', label: 'Healthy', icon: 'fa-leaf' },
+      { id: 'Desserts', label: 'Desserts', icon: 'fa-ice-cream' },
+    ];
+
+    const RESTAURANTS = [
+      {
+        id: 'rest-1',
+        name: 'Osu Smokehouse & Jollof',
+        category: 'Local Favorites',
+        rating: 4.9,
+        reviews: '1.4k',
+        deliveryTime: '20-30 min',
+        maxMinutes: 30,
+        deliveryFee: 0,
+        priceLevel: '$$',
+        promo: 'Free Delivery',
+        image: 'https://images.unsplash.com/photo-1604329760661-e71dc83f8f26?auto=format&fit=crop&w=900&q=80',
+        menu: [
+          { id: 'm101', name: 'Smoky Party Jollof & Grilled Chicken', desc: 'Firewood-kissed jollof rice, spicy shito, plantains & quarter chicken.', price: 12.50, img: 'https://images.unsplash.com/photo-1604329760661-e71dc83f8f26?auto=format&fit=crop&w=400&q=80' },
+          { id: 'm102', name: 'Chargrilled Tilapia & Banku', desc: 'Whole spiced tilapia with fresh pepper sauce, onions, and warm banku.', price: 15.00, img: 'https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?auto=format&fit=crop&w=400&q=80' },
+          { id: 'm103', name: 'Kelewele Spiced Plantain Box', desc: 'Sweet ripe plantains tossed in ginger, cloves, and chili with roasted peanuts.', price: 5.50, img: 'https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&w=400&q=80' },
+        ]
+      },
+      {
+        id: 'rest-2',
+        name: 'Cypher Smash Burgers',
+        category: 'Burgers',
+        rating: 4.8,
+        reviews: '980',
+        deliveryTime: '15-25 min',
+        maxMinutes: 25,
+        deliveryFee: 1.49,
+        priceLevel: '$$',
+        promo: '20% off $20+',
+        image: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=900&q=80',
+        menu: [
+          { id: 'm201', name: 'Double Emerald Smash Burger', desc: 'Two crispy-edged beef patties, aged cheddar, caramelized onions & secret sauce.', price: 11.99, img: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=400&q=80' },
+          { id: 'm202', name: 'Truffle Mushroom Swiss Burger', desc: 'Roasted portobello, melted Swiss cheese, garlic aioli on toasted brioche.', price: 13.49, img: 'https://images.unsplash.com/photo-1594212699903-ec8a3eca50f5?auto=format&fit=crop&w=400&q=80' },
+          { id: 'm203', name: 'Rosemary Sea-Salt Fries', desc: 'Hand-cut golden fries tossed with fresh rosemary and sea salt.', price: 4.50, img: 'https://images.unsplash.com/photo-1576107232684-1279f390859f?auto=format&fit=crop&w=400&q=80' },
+        ]
+      },
+      {
+        id: 'rest-3',
+        name: 'Napoli Wood-Fired Pizza',
+        category: 'Pizza',
+        rating: 4.7,
+        reviews: '620',
+        deliveryTime: '25-35 min',
+        maxMinutes: 35,
+        deliveryFee: 0,
+        priceLevel: '$$',
+        promo: 'Free Delivery',
+        image: 'https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=900&q=80',
+        menu: [
+          { id: 'm301', name: 'Margherita Classica 12"', desc: 'San Marzano tomatoes, fresh fior di latte mozzarella, basil & olive oil.', price: 14.00, img: 'https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=400&q=80' },
+          { id: 'm302', name: 'Spicy Diavola Pepperoni', desc: 'Crispy beef pepperoni, chili honey drizzle, roasted peppers & mozzarella.', price: 16.50, img: 'https://images.unsplash.com/photo-1628840042765-356cda07504e?auto=format&fit=crop&w=400&q=80' },
+          { id: 'm303', name: 'Garlic Herb Knots (6 pcs)', desc: 'Warm baked dough knots brushed with roasted garlic butter and parmesan.', price: 6.00, img: 'https://images.unsplash.com/photo-1541745537411-b8046dc6d66c?auto=format&fit=crop&w=400&q=80' },
+        ]
+      },
+      {
+        id: 'rest-4',
+        name: 'Koji Omakase & Sushi Bar',
+        category: 'Sushi',
+        rating: 4.9,
+        reviews: '510',
+        deliveryTime: '30-40 min',
+        maxMinutes: 40,
+        deliveryFee: 2.49,
+        priceLevel: '$$$',
+        promo: 'Top Rated',
+        image: 'https://images.unsplash.com/photo-1579871494447-9811cf80d66c?auto=format&fit=crop&w=900&q=80',
+        menu: [
+          { id: 'm401', name: 'Dragon Roll Platter (8 pcs)', desc: 'Shrimp tempura, avocado, cucumber topped with seared salmon & unagi glaze.', price: 16.99, img: 'https://images.unsplash.com/photo-1579871494447-9811cf80d66c?auto=format&fit=crop&w=400&q=80' },
+          { id: 'm402', name: 'Spicy Tuna Crispy Rice', desc: 'Seared sushi rice cakes topped with spicy ahi tuna, jalapeño & tobiko.', price: 14.50, img: 'https://images.unsplash.com/photo-1553621042-f6e147245754?auto=format&fit=crop&w=400&q=80' },
+          { id: 'm403', name: 'Miso Glazed Salmon Bowl', desc: 'Atlantic salmon over steamed jasmine rice with edamame and pickled ginger.', price: 17.50, img: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=400&q=80' },
+        ]
+      },
+      {
+        id: 'rest-5',
+        name: 'Verdant Bowl & Smoothie Co.',
+        category: 'Healthy',
+        rating: 4.8,
+        reviews: '740',
+        deliveryTime: '15-25 min',
+        maxMinutes: 25,
+        deliveryFee: 0,
+        priceLevel: '$$',
+        promo: 'Free Delivery',
+        image: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=900&q=80',
+        menu: [
+          { id: 'm501', name: 'Avocado & Quinoa Power Bowl', desc: 'Tricolor quinoa, roasted sweet potato, avocado, chickpeas & tahini dressing.', price: 11.50, img: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=400&q=80' },
+          { id: 'm502', name: 'Grilled Herb Chicken Caesar', desc: 'Crisp romaine, herb-marinated chicken breast, shaved parmesan & yogurt Caesar.', price: 12.25, img: 'https://images.unsplash.com/photo-1550304943-4f24f54ddde9?auto=format&fit=crop&w=400&q=80' },
+          { id: 'm503', name: 'Matcha Mango Glow Smoothie', desc: 'Ceremonial matcha, Alphonso mango, coconut milk & chia seeds.', price: 6.75, img: 'https://images.unsplash.com/photo-1505252585461-04db1eb84625?auto=format&fit=crop&w=400&q=80' },
+        ]
+      },
+      {
+        id: 'rest-6',
+        name: 'Velvet Crumb Gelato & Bakery',
+        category: 'Desserts',
+        rating: 4.9,
+        reviews: '830',
+        deliveryTime: '15-20 min',
+        maxMinutes: 20,
+        deliveryFee: 0.99,
+        priceLevel: '$',
+        promo: 'Buy 1 Get 1 Cookie',
+        image: 'https://images.unsplash.com/photo-1551024601-bec78aea704b?auto=format&fit=crop&w=900&q=80',
+        menu: [
+          { id: 'm601', name: 'Warm Belgian Chocolate Lava Cake', desc: 'Molten dark chocolate center served with Madagascan vanilla gelato.', price: 8.50, img: 'https://images.unsplash.com/photo-1624353365286-3f8d62daad51?auto=format&fit=crop&w=400&q=80' },
+          { id: 'm602', name: 'Pistachio & Honeycomb Gelato Pint', desc: 'Small-batch roasted Sicilian pistachio gelato swirled with raw honeycomb.', price: 9.75, img: 'https://images.unsplash.com/photo-1563805042-7684c019e1cb?auto=format&fit=crop&w=400&q=80' },
+          { id: 'm603', name: 'Brown Butter Sea Salt Cookies (3 pcs)', desc: 'Chewy centers, crisp edges, dark chocolate chunks and flaky sea salt.', price: 6.50, img: 'https://images.unsplash.com/photo-1499636136210-6f4ee915583e?auto=format&fit=crop&w=400&q=80' },
+        ]
+      }
+    ];
+
+    // -------------------- APPLICATION STATE --------------------
+    let state = {
+      selectedCategory: 'All',
+      quickFilter: 'all',
+      searchQuery: '',
+      deliveryAddress: 'Ayawaso West Municipal, Accra',
+      deliverySchedule: 'Deliver now',
+      cart: [], // Array of { id, name, price, qty, restaurantName, img }
+      favorites: new Set(['rest-1'])
+    };
+
+    // -------------------- INITIALIZATION --------------------
+    document.addEventListener('DOMContentLoaded', () => {
+      renderCategories();
+      renderRestaurants();
+      updateCartUI();
+      bindEvents();
+    });
+
+    // -------------------- RENDER FUNCTIONS --------------------
+    function renderCategories() {
+      const container = document.getElementById('category-container');
+      container.innerHTML = CATEGORIES.map(cat => {
+        const isActive = state.selectedCategory === cat.id;
+        return `
+          <button 
+            onclick="selectCategory('${cat.id}')"
+            class="flex items-center gap-2.5 px-4 py-2.5 rounded-2xl border text-sm font-semibold whitespace-nowrap transition-all shrink-0 ${
+              isActive 
+                ? 'bg-cypher-dark text-white border-cypher-dark shadow-md' 
+                : 'bg-white text-gray-700 border-gray-200 hover:border-cypher-dark hover:bg-gray-50'
+            }"
+          >
+            <span class="w-7 h-7 rounded-xl flex items-center justify-center ${isActive ? 'bg-emerald-500 text-cypher-dark' : 'bg-emerald-50 text-emerald-700'}">
+              <i class="fa-solid ${cat.icon} text-xs"></i>
+            </span>
+            <span>${cat.label}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function getFilteredRestaurants() {
+      return RESTAURANTS.filter(rest => {
+        // Category filter
+        if (state.selectedCategory !== 'All' && rest.category !== state.selectedCategory) {
+          return false;
+        }
+        // Quick filter
+        if (state.quickFilter === 'free-delivery' && rest.deliveryFee > 0) return false;
+        if (state.quickFilter === 'top-rated' && rest.rating < 4.8) return false;
+        if (state.quickFilter === 'under-30' && rest.maxMinutes > 30) return false;
+
+        // Search query
+        if (state.searchQuery.trim() !== '') {
+          const q = state.searchQuery.toLowerCase();
+          const inName = rest.name.toLowerCase().includes(q);
+          const inCat = rest.category.toLowerCase().includes(q);
+          const inMenu = rest.menu.some(m => m.name.toLowerCase().includes(q));
+          return inName || inCat || inMenu;
+        }
+        return true;
+      });
+    }
+
+    function renderRestaurants() {
+      const grid = document.getElementById('restaurants-grid');
+      const emptyState = document.getElementById('empty-state');
+      const countEl = document.getElementById('results-count');
+      const headingEl = document.getElementById('grid-heading');
+
+      const filtered = getFilteredRestaurants();
+      countEl.textContent = filtered.length;
+      headingEl.textContent = state.selectedCategory === 'All' 
+        ? 'Featured on Cypher' 
+        : `${state.selectedCategory} near you`;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      grid.innerHTML = filtered.map(rest => {
+        const isFav = state.favorites.has(rest.id);
+        const feeText = rest.deliveryFee === 0 
+          ? '<span class="text-emerald-700 font-bold">$0 Delivery Fee</span>' 
+          : `<span>$${rest.deliveryFee.toFixed(2)} Delivery Fee</span>`;
+
+        return `
+          <article class="group bg-white rounded-3xl border border-gray-100 overflow-hidden shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col cursor-pointer" onclick="openMenuModal('${rest.id}')">
+            <!-- Image Wrapper -->
+            <div class="relative h-48 sm:h-52 overflow-hidden bg-gray-100">
+              <img 
+                src="${rest.image}" 
+                onerror="this.src='https://placehold.co/600x400/06281E/FFFFFF?text=${encodeURIComponent(rest.name)}'"
+                alt="${rest.name}" 
+                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+              />
+              <!-- Promo Badge -->
+              ${rest.promo ? `
+                <span class="absolute top-3.5 left-3.5 bg-cypher-dark/95 text-emerald-400 text-xs font-bold px-3 py-1 rounded-full shadow-sm">
+                  ${rest.promo}
+                </span>
+              ` : ''}
+
+              <!-- Favorite Heart Button -->
+              <button 
+                type="button"
+                aria-label="Favorite restaurant"
+                onclick="event.stopPropagation(); toggleFavorite('${rest.id}')"
+                class="absolute top-3.5 right-3.5 w-9 h-9 rounded-full bg-white/90 hover:bg-white flex items-center justify-center shadow-sm transition active:scale-90"
+              >
+                <i class="fa-${isFav ? 'solid text-rose-500' : 'regular text-gray-700'} fa-heart"></i>
+              </button>
+
+              <!-- Delivery Time Pill -->
+              <span class="absolute bottom-3 right-3 bg-white/95 backdrop-blur-xs text-gray-900 text-xs font-bold px-3 py-1 rounded-full shadow-sm">
+                ${rest.deliveryTime}
+              </span>
+            </div>
+
+            <!-- Card Details -->
+            <div class="p-5 flex-1 flex flex-col justify-between">
+              <div>
+                <div class="flex items-start justify-between gap-2">
+                  <h3 class="font-extrabold text-lg text-gray-900 group-hover:text-emerald-700 transition leading-snug">
+                    ${rest.name}
+                  </h3>
+                  <div class="flex items-center gap-1 bg-emerald-50 text-cypher-dark font-bold text-xs px-2.5 py-1 rounded-full shrink-0">
+                    <i class="fa-solid fa-star text-amber-500 text-[11px]"></i>
+                    <span>${rest.rating}</span>
+                    <span class="text-gray-500 font-normal">(${rest.reviews})</span>
+                  </div>
+                </div>
+
+                <p class="text-xs sm:text-sm text-gray-500 mt-1.5 flex items-center gap-2">
+                  <span>${rest.category}</span>
+                  <span>•</span>
+                  <span>${rest.priceLevel}</span>
+                  <span>•</span>
+                  ${feeText}
+                </p>
+              </div>
+
+              <!-- Quick Action Footer -->
+              <div class="mt-4 pt-3.5 border-t border-gray-100 flex items-center justify-between">
+                <span class="text-xs font-semibold text-gray-500">${rest.menu.length} popular dishes</span>
+                <span class="text-xs font-bold text-cypher-dark group-hover:translate-x-0.5 transition flex items-center gap-1">
+                  View Menu <i class="fa-solid fa-chevron-right text-[10px] text-emerald-600"></i>
+                </span>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // -------------------- FILTER & SEARCH ACTIONS --------------------
+    function selectCategory(catId) {
+      state.selectedCategory = catId;
+      renderCategories();
+      renderRestaurants();
+    }
+
+    function selectCategoryFromFooter(catId) {
+      selectCategory(catId);
+      document.getElementById('explore-section').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function toggleFavorite(restId) {
+      if (state.favorites.has(restId)) {
+        state.favorites.delete(restId);
+        showToast('Removed from saved restaurants');
+      } else {
+        state.favorites.add(restId);
+        showToast('Saved to your favorites!');
+      }
+      renderRestaurants();
+    }
+
+    function resetAllFilters() {
+      state.selectedCategory = 'All';
+      state.quickFilter = 'all';
+      state.searchQuery = '';
+      document.getElementById('restaurant-search-input').value = '';
+      document.querySelectorAll('.quick-filter-btn').forEach(btn => {
+        btn.classList.remove('bg-cypher-dark', 'text-white');
+        btn.classList.add('bg-gray-100', 'text-gray-700');
+      });
+      const allBtn = document.querySelector('[data-quick-filter="all"]');
+      if (allBtn) {
+        allBtn.classList.remove('bg-gray-100', 'text-gray-700');
+        allBtn.classList.add('bg-cypher-dark', 'text-white');
+      }
+      renderCategories();
+      renderRestaurants();
+    }
+
+    // -------------------- RESTAURANT MENU MODAL --------------------
+    function openMenuModal(restId) {
+      const rest = RESTAURANTS.find(r => r.id === restId);
+      if (!rest) return;
+
+      document.getElementById('modal-restaurant-img').src = rest.image;
+      document.getElementById('modal-restaurant-category').textContent = rest.category;
+      document.getElementById('modal-restaurant-rating').innerHTML = `<i class="fa-solid fa-star text-amber-400 mr-1"></i>${rest.rating} (${rest.reviews})`;
+      document.getElementById('modal-restaurant-name').textContent = rest.name;
+      document.getElementById('modal-restaurant-meta').textContent = `${rest.deliveryTime} • ${rest.deliveryFee === 0 ? '$0 Delivery Fee' : '$' + rest.deliveryFee.toFixed(2) + ' Delivery Fee'}`;
+
+      const menuContainer = document.getElementById('modal-menu-items');
+      menuContainer.innerHTML = rest.menu.map(item => `
+        <div class="border border-gray-100 rounded-2xl p-3.5 flex gap-3.5 hover:border-emerald-200 hover:bg-emerald-50/20 transition">
+          <img 
+            src="${item.img}" 
+            onerror="this.src='https://placehold.co/200x200/06281E/FFFFFF?text=Dish'"
+            alt="${item.name}" 
+            class="w-20 h-20 sm:w-24 sm:h-24 rounded-xl object-cover shrink-0 bg-gray-100"
+          />
+          <div class="flex-1 flex flex-col justify-between">
+            <div>
+              <h5 class="font-bold text-sm text-gray-900 leading-snug">${item.name}</h5>
+              <p class="text-xs text-gray-500 mt-1 line-clamp-2">${item.desc}</p>
+            </div>
+            <div class="flex items-center justify-between mt-2.5">
+              <span class="font-extrabold text-sm text-cypher-dark">$${item.price.toFixed(2)}</span>
+              <button 
+                onclick="addToCart('${rest.id}', '${item.id}')"
+                class="bg-cypher-dark hover:bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded-full transition flex items-center gap-1 active:scale-95"
+              >
+                <i class="fa-solid fa-plus text-[10px]"></i> Add
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('menu-modal-backdrop').classList.remove('hidden');
+    }
+
+    function closeMenuModal() {
+      document.getElementById('menu-modal-backdrop').classList.add('hidden');
+    }
+
+    // -------------------- CART & ORDER LOGIC --------------------
+    function addToCart(restId, itemId) {
+      const rest = RESTAURANTS.find(r => r.id === restId);
+      if (!rest) return;
+      const item = rest.menu.find(m => m.id === itemId);
+      if (!item) return;
+
+      const existing = state.cart.find(c => c.id === item.id);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        state.cart.push({
+          id: item.id,
+          name: item.name,
+          price: item.price,
+          qty: 1,
+          restaurantName: rest.name,
+          img: item.img
+        });
+      }
+
+      updateCartUI();
+      showToast(`Added "${item.name}" to cart`);
+    }
+
+    function updateItemQty(itemId, delta) {
+      const idx = state.cart.findIndex(c => c.id === itemId);
+      if (idx === -1) return;
+
+      state.cart[idx].qty += delta;
+      if (state.cart[idx].qty <= 0) {
+        state.cart.splice(idx, 1);
+      }
+      updateCartUI();
+    }
+
+    function updateCartUI() {
+      const totalItems = state.cart.reduce((sum, item) => sum + item.qty, 0);
+      document.getElementById('header-cart-count').textContent = totalItems;
+      document.getElementById('modal-cart-badge').textContent = totalItems;
+
+      const itemsContainer = document.getElementById('cart-items-container');
+      const emptyState = document.getElementById('cart-empty-state');
+      const footer = document.getElementById('cart-footer');
+
+      if (state.cart.length === 0) {
+        itemsContainer.classList.add('hidden');
+        footer.classList.add('hidden');
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      itemsContainer.classList.remove('hidden');
+      footer.classList.remove('hidden');
+
+      itemsContainer.innerHTML = state.cart.map(item => `
+        <div class="flex items-center gap-3.5 bg-gray-50 p-3 rounded-2xl border border-gray-100">
+          <img src="${item.img}" alt="${item.name}" class="w-16 h-16 rounded-xl object-cover shrink-0 bg-white" />
+          <div class="flex-1 min-w-0">
+            <p class="text-[11px] font-semibold text-emerald-700 truncate">${item.restaurantName}</p>
+            <h5 class="text-sm font-bold text-gray-900 truncate">${item.name}</h5>
+            <p class="text-xs font-extrabold text-gray-800 mt-0.5">$${(item.price * item.qty).toFixed(2)}</p>
+          </div>
+          <div class="flex items-center gap-2 bg-white border border-gray-200 rounded-full px-2 py-1 shadow-2xs">
+            <button onclick="updateItemQty('${item.id}', -1)" aria-label="Decrease quantity" class="w-6 h-6 rounded-full hover:bg-gray-100 flex items-center justify-center text-xs font-bold text-gray-700">
+              <i class="fa-solid fa-minus"></i>
+            </button>
+            <span class="text-xs font-extrabold w-4 text-center">${item.qty}</span>
+            <button onclick="updateItemQty('${item.id}', 1)" aria-label="Increase quantity" class="w-6 h-6 rounded-full hover:bg-gray-100 flex items-center justify-center text-xs font-bold text-gray-700">
+              <i class="fa-solid fa-plus"></i>
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      const subtotal = state.cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+      const deliveryFee = subtotal >= 25 ? 0 : 1.99;
+      const tax = subtotal * 0.08;
+      const total = subtotal + deliveryFee + tax;
+
+      document.getElementById('cart-subtotal').textContent = `$${subtotal.toFixed(2)}`;
+      document.getElementById('cart-delivery-fee').textContent = deliveryFee === 0 ? 'FREE' : `$${deliveryFee.toFixed(2)}`;
+      document.getElementById('cart-tax').textContent = `$${tax.toFixed(2)}`;
+      document.getElementById('cart-total').textContent = `$${total.toFixed(2)}`;
+    }
+
+    // -------------------- DRAWERS & MODALS CONTROLS --------------------
+    function openCartDrawer() {
+      const backdrop = document.getElementById('cart-backdrop');
+      const drawer = document.getElementById('cart-drawer');
+      document.getElementById('cart-delivery-address-label').textContent = `Delivering to ${state.deliveryAddress}`;
+      backdrop.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        backdrop.classList.remove('opacity-0');
+        drawer.classList.remove('translate-x-full');
+      });
+    }
+
+    function closeCartDrawer() {
+      const backdrop = document.getElementById('cart-backdrop');
+      const drawer = document.getElementById('cart-drawer');
+      backdrop.classList.add('opacity-0');
+      drawer.classList.add('translate-x-full');
+      setTimeout(() => backdrop.classList.add('hidden'), 250);
+    }
+
+    function openNavDrawer() {
+      const backdrop = document.getElementById('nav-drawer-backdrop');
+      const drawer = document.getElementById('nav-drawer');
+      backdrop.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        backdrop.classList.remove('opacity-0');
+        drawer.classList.remove('-translate-x-full');
+      });
+    }
+
+    function closeNavDrawer() {
+      const backdrop = document.getElementById('nav-drawer-backdrop');
+      const drawer = document.getElementById('nav-drawer');
+      backdrop.classList.add('opacity-0');
+      drawer.classList.add('-translate-x-full');
+      setTimeout(() => backdrop.classList.add('hidden'), 250);
+    }
+
+    function openAuthModal(mode) {
+      const modal = document.getElementById('auth-modal');
+      const title = document.getElementById('auth-modal-title');
+      const subtitle = document.getElementById('auth-modal-subtitle');
+      const btn = document.getElementById('auth-submit-btn');
+
+      if (mode === 'signup') {
+        title.textContent = 'Create your Cypher account';
+        subtitle.textContent = 'Get $0 delivery fee on your first 3 orders.';
+        btn.textContent = 'Create Account';
+      } else {
+        title.textContent = 'Welcome back';
+        subtitle.textContent = 'Sign in to access saved addresses and fast checkout.';
+        btn.textContent = 'Log in';
+      }
+      modal.classList.remove('hidden');
+    }
+
+    function closeAuthModal() {
+      document.getElementById('auth-modal').classList.add('hidden');
+    }
+
+    function closeOrderSuccessModal() {
+      document.getElementById('order-success-modal').classList.add('hidden');
+    }
+
+    function clearLocationBanner() {
+      document.getElementById('active-location-banner').classList.add('hidden');
+      document.getElementById('hero-address-input').focus();
+    }
+
+    let toastTimeout;
+    function showToast(msg) {
+      const toast = document.getElementById('toast-notification');
+      document.getElementById('toast-message').textContent = msg;
+      toast.classList.remove('opacity-0', 'translate-y-3');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-3');
+      }, 2600);
+    }
+
+    // -------------------- EVENT BINDINGS --------------------
+    function bindEvents() {
+      // Navigation Drawer
+      document.getElementById('mobile-menu-btn').addEventListener('click', openNavDrawer);
+      document.getElementById('close-nav-drawer-btn').addEventListener('click', closeNavDrawer);
+      document.getElementById('nav-drawer-backdrop').addEventListener('click', closeNavDrawer);
+
+      // Cart Drawer
+      document.getElementById('open-cart-btn').addEventListener('click', openCartDrawer);
+      document.getElementById('close-cart-btn').addEventListener('click', closeCartDrawer);
+      document.getElementById('cart-backdrop').addEventListener('click', closeCartDrawer);
+
+      // Menu Modal
+      document.getElementById('close-menu-modal-btn').addEventListener('click', closeMenuModal);
+      document.getElementById('menu-modal-backdrop').addEventListener('click', (e) => {
+        if (e.target.id === 'menu-modal-backdrop') closeMenuModal();
+      });
+
+      // Address Sync & Find Food CTA
+      const heroInput = document.getElementById('hero-address-input');
+      const headerInput = document.getElementById('header-address-input');
+      const heroSchedule = document.getElementById('hero-schedule-select');
+      const headerSchedule = document.getElementById('header-schedule-select');
+
+      heroInput.addEventListener('input', (e) => { headerInput.value = e.target.value; });
+      headerInput.addEventListener('input', (e) => { heroInput.value = e.target.value; });
+      heroSchedule.addEventListener('change', (e) => { headerSchedule.value = e.target.value; state.deliverySchedule = e.target.value; });
+      headerSchedule.addEventListener('change', (e) => { heroSchedule.value = e.target.value; state.deliverySchedule = e.target.value; });
+
+      document.getElementById('locate-me-btn').addEventListener('click', () => {
+        const defaultLoc = 'East Legon, Ayawaso West, Accra';
+        heroInput.value = defaultLoc;
+        headerInput.value = defaultLoc;
+        state.deliveryAddress = defaultLoc;
+        showToast('Location detected: East Legon, Accra');
+      });
+
+      document.getElementById('find-food-btn').addEventListener('click', () => {
+        const entered = heroInput.value.trim() || 'Ayawaso West Municipal, Accra';
+        state.deliveryAddress = entered;
+        state.deliverySchedule = heroSchedule.value;
+
+        document.getElementById('banner-address-text').textContent = state.deliveryAddress;
+        document.getElementById('banner-schedule-text').textContent = state.deliverySchedule;
+        document.getElementById('active-location-banner').classList.remove('hidden');
+        document.getElementById('explore-section').scrollIntoView({ behavior: 'smooth' });
+      });
+
+      // Search Input
+      document.getElementById('restaurant-search-input').addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        renderRestaurants();
+      });
+
+      // Quick Filter Chips
+      document.querySelectorAll('.quick-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.quick-filter-btn').forEach(b => {
+            b.classList.remove('bg-cypher-dark', 'text-white');
+            b.classList.add('bg-gray-100', 'text-gray-700');
+          });
+          btn.classList.remove('bg-gray-100', 'text-gray-700');
+          btn.classList.add('bg-cypher-dark', 'text-white');
+          state.quickFilter = btn.dataset.quickFilter;
+          renderRestaurants();
+        });
+      });
+
+      // Place Order Simulation
+      document.getElementById('place-order-btn').addEventListener('click', () => {
+        if (state.cart.length === 0) return;
+        const randomOrderNum = Math.floor(1000 + Math.random() * 9000);
+        document.getElementById('order-id-display').textContent = `#CYP-${randomOrderNum}`;
+        document.getElementById('order-success-details').textContent = `Delivering to ${state.deliveryAddress} (${state.deliverySchedule}).`;
+        
+        state.cart = [];
+        updateCartUI();
+        closeCartDrawer();
+        document.getElementById('order-success-modal').classList.remove('hidden');
+      });
+
+      // Auth Form Submission
+      document.getElementById('auth-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        closeAuthModal();
+        showToast('Signed in to Cypher Food Delivery!');
+      });
+    }
+  </script>
+</body>
+</html>
